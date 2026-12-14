@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas Histórico 3D · UNAH</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+  /* Colores UNAH: azul #003d7e y amarillo #ffc117 */
+  html, body, #map { width:100%; height:100%; margin:0; padding:0; }
+  body { font-family: Arial, Helvetica, sans-serif; }
+  .panel { position:absolute; z-index:2; background:#fff; border-radius:8px;
+           box-shadow:0 2px 10px rgba(0,0,0,.3); }
+
+  #titulo { top:10px; left:10px; padding:8px 14px; background:#003d7e; color:#fff;
+            border-bottom:4px solid #ffc117; }
+  #titulo h1 { margin:0; font-size:19px; }
+  #titulo span { color:#ffc117; font-size:12.5px; font-weight:bold; }
+
+  #botones { top:78px; left:10px; padding:6px; display:flex; flex-direction:column; gap:6px; }
+  #botones button, #botones a { font:bold 13px Arial; padding:8px 12px; border:0; border-radius:5px;
+           background:#003d7e; color:#fff; cursor:pointer; text-decoration:none; text-align:center; }
+  #botones button:hover, #botones a:hover { color:#ffc117; }
+  #botones a { background:#4a5562; }
+
+  #capas { top:10px; right:10px; padding:10px 14px; font-size:14px; max-width:270px;
+           border-top:4px solid #ffc117; max-height:calc(100vh - 150px); overflow-y:auto; }
+  #capas h3 { margin:6px 0 4px; font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:#003d7e; }
+  #capas label { display:flex; align-items:center; gap:6px; margin:5px 0; cursor:pointer; }
+  #capas input { accent-color:#003d7e; }
+  #capas .leyenda { margin:2px 0 6px 24px; }
+  #capas .leyenda div { display:flex; align-items:center; gap:6px; margin:3px 0; font-size:13.5px; }
+  #capas .caja { width:16px; height:14px; display:inline-block; border:1px solid #555; border-radius:2px; }
+  #capas .linea { width:16px; height:3px; background:#7d7f7d; display:inline-block; }
+  #capas .lim { width:13px; height:13px; border:2px solid #000; display:inline-block; }
+  #btnCapas { display:none; }
+
+  #tiempo { bottom:30px; left:50%; transform:translateX(-50%); padding:10px 16px 8px;
+            width:min(540px, calc(100vw - 30px)); border-top:4px solid #ffc117; }
+  #tiempo .fila { display:flex; align-items:center; gap:10px; }
+  #tiempo .pista { flex:1; }
+  #tiempo input { width:100%; margin:0; accent-color:#003d7e; }
+  #marcas { position:relative; height:6px; margin:0 8px; }
+  #marcas i { position:absolute; top:0; width:2px; height:6px; margin-left:-1px; background:#ffc117; }
+  #tiempo b { font-size:22px; color:#003d7e; min-width:52px; text-align:right; }
+  #tiempo button { border:0; background:#003d7e; color:#ffc117; border-radius:6px; width:36px; height:32px;
+                   cursor:pointer; font-size:14px; flex:none; }
+  #tiempo small { color:#4a5562; font-size:12px; }
+
+  .etiqueta { font:bold 13px Arial; color:#1b1b1b; text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;
+              pointer-events:none; white-space:nowrap; }
+
+  /* Ficha del edificio */
+  .maplibregl-popup-content { padding:0; border-radius:10px; overflow:hidden; border-top:4px solid #ffc117;
+                              max-height:calc(100vh - 220px); overflow-y:auto; }
+  .ficha { width:320px; font-size:13px; }
+  .ficha img { display:block; width:100%; max-height:240px; object-fit:contain; background:#eef1f4; }
+  .ficha .cuerpo { padding:10px 14px 12px; }
+  .ficha h3 { margin:0 0 8px; color:#003d7e; font-size:16px; line-height:1.25; }
+  .ficha .chip { display:inline-block; font-size:11.5px; font-weight:bold; padding:2px 8px; border-radius:10px;
+                 background:#003d7e; color:#ffc117; margin:0 4px 6px 0; }
+  .ficha table { border-collapse:collapse; width:100%; }
+  .ficha th { text-align:left; color:#003d7e; padding:3px 10px 3px 0; vertical-align:top; width:42%; }
+  .ficha td { padding:3px 0; }
+  .ficha tr + tr th, .ficha tr + tr td { border-top:1px solid #eef1f4; }
+  .maplibregl-popup-close-button { color:#fff; background:rgba(0,0,0,.45); border-radius:50%; width:24px; height:24px;
+                                   top:8px; right:6px; font-size:18px; line-height:22px; padding:0; z-index:2; }
+
+  @media (max-width:700px){
+    #titulo h1 { font-size:15px; } #titulo span { display:none; }
+    #botones { top:56px; }
+    #btnCapas { display:block; position:absolute; z-index:3; top:10px; right:10px; border:0; border-radius:6px;
+                background:#003d7e; color:#fff; font:bold 13px Arial; padding:8px 12px; }
+    #capas { display:none; top:50px; }
+    body.ver-capas #capas { display:block; }
+    .ficha { width:260px; }
+  }
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<div id="titulo" class="panel">
+  <h1>Atlas Histórico de Infraestructura 3D</h1>
+  <span>UNAH · Ciudad Universitaria · 1965–2027</span>
+</div>
+
+<div id="botones" class="panel">
+  <button id="btnVista">Vista desde arriba</button>
+  <a href="index.html">Mapa 2D</a>
+</div>
+
+<button id="btnCapas">Capas</button>
+<div id="capas" class="panel">
+  <h3>Capas</h3>
+  <label><input type="checkbox" id="chkEdif" checked> <b>Edificios por año de construcción</b></label>
+  <div class="leyenda">
+    <div><span class="caja" style="background:#30123b"></span>1965 – 1967</div>
+    <div><span class="caja" style="background:#28bceb"></span>1968 – 1977</div>
+    <div><span class="caja" style="background:#a4fc3c"></span>1978 – 1998</div>
+    <div><span class="caja" style="background:#fb7e21"></span>1999 – 2014</div>
+    <div><span class="caja" style="background:#7a0403"></span>2015 – 2027</div>
+  </div>
+  <label><input type="checkbox" id="chkEtiq" checked> Códigos de edificios</label>
+  <label><input type="checkbox" id="chkVias" checked> <span class="linea"></span> Vías CU</label>
+  <label><input type="checkbox" id="chkLim" checked> <span class="lim"></span> Límite Ciudad Universitaria</label>
+  <h3>Mapa base</h3>
+  <label><input type="radio" name="base" value="esri" checked> ESRI Gris claro</label>
+  <label><input type="radio" name="base" value="osm"> OSM Standard</label>
+  <label><input type="radio" name="base" value="hot"> OSM Humanitario</label>
+  <label><input type="radio" name="base" value="osmfr"> OSM Francia</label>
+  <label><input type="radio" name="base" value="ninguno"> Sin mapa base</label>
+</div>
+
+<div id="tiempo" class="panel">
+  <div class="fila">
+    <button id="btnPlay" title="Animar">▶</button>
+    <div class="pista">
+      <input type="range" id="anio" min="1965" max="2027" step="1" value="2027" aria-label="Año">
+      <div id="marcas"></div>
+    </div>
+    <b id="anioTxt">2027</b>
+  </div>
+  <small id="cuenta">Mueve la barra para ver cómo creció Ciudad Universitaria año por año</small>
+</div>
+
+<!-- Datos: los mismos archivos que usa el mapa 2D (exportados con qgis2web) -->
+<script src="data/Limite_cu_5.js"></script>
+<script src="data/Vias_CU_4.js"></script>
+<script src="data/Edificos_CU_1965_2027_6.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+var EDIFICIOS = json_Edificos_CU_1965_2027_6;
+var ANIO_INICIO = 1965, ANIO_FIN = 2027;
+
+// Altura de cada edificio: usa altura_m; si falta (por ejemplo Lucem) o es imposible (>200 m), usa pisos x 3.5
+EDIFICIOS.features.forEach(function (f, i) {
+  var p = f.properties, h = Number(p.altura_m);
+  if (!h || h > 200) h = (Number(p.pisos) || 1) * 3.5;
+  p._altura = h;
+  p._anio = Math.round(Number(p.anio_const));
+  p._id = i;
+});
+
+// ---------- Mapas base ----------
+var BASES = {
+  esri:  { tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}'],
+           maxzoom: 16, attribution: 'Mapa base © Esri, HERE, Garmin, © OpenStreetMap' },
+  osm:   { tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], maxzoom: 19,
+           attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>' },
+  hot:   { tiles: ['https://a.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png'], maxzoom: 19,
+           attribution: '© OpenStreetMap contributors, OSM France' },
+  osmfr: { tiles: ['https://a.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png'], maxzoom: 19,
+           attribution: '© OpenStreetMap contributors, OSM France' }
+};
+var fuentes = {}, capasBase = [];
+Object.keys(BASES).forEach(function (k) {
+  var b = BASES[k];
+  fuentes[k] = { type: 'raster', tileSize: 256, tiles: b.tiles, maxzoom: b.maxzoom, attribution: b.attribution + ' · QGIS' };
+  capasBase.push({ id: k, type: 'raster', source: k, layout: { visibility: k === 'esri' ? 'visible' : 'none' } });
+});
+
+var map = new maplibregl.Map({
+  container: 'map',
+  style: { version: 8, sources: fuentes, layers: capasBase },
+  bounds: [[-87.17317, 14.07992], [-87.15869, 14.09040]],
+  fitBoundsOptions: { padding: 40 },
+  pitch: 55, bearing: -15, maxPitch: 75, minZoom: 13, maxZoom: 20
+});
+map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
+map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
+
+// Mismos colores y cortes que el mapa 2D y QGIS
+var colorPorAnio = ['case',
+  ['<=', ['get', '_anio'], 1967], '#30123b',
+  ['<=', ['get', '_anio'], 1977], '#28bceb',
+  ['<=', ['get', '_anio'], 1998], '#a4fc3c',
+  ['<=', ['get', '_anio'], 2014], '#fb7e21',
+  '#7a0403'];
+var seleccion = -1;
+function pintarSeleccion() {
+  if (!map.getLayer('edificios')) return;
+  map.setPaintProperty('edificios', 'fill-extrusion-color',
+    ['case', ['==', ['get', '_id'], seleccion], '#ffc117', colorPorAnio]);
+}
+
+map.on('load', function () {
+  map.addSource('limite', { type: 'geojson', data: json_Limite_cu_5 });
+  map.addSource('vias', { type: 'geojson', data: json_Vias_CU_4 });
+  map.addSource('edificios', { type: 'geojson', data: EDIFICIOS });
+
+  map.addLayer({ id: 'limite', type: 'line', source: 'limite',
+                 paint: { 'line-color': '#000', 'line-width': 2.5 } });
+  map.addLayer({ id: 'vias', type: 'line', source: 'vias',
+                 paint: { 'line-color': '#7d7f7d', 'line-width': 4 } });
+  map.addLayer({ id: 'edificios', type: 'fill-extrusion', source: 'edificios',
+                 paint: { 'fill-extrusion-color': colorPorAnio,
+                          'fill-extrusion-height': ['get', '_altura'],
+                          'fill-extrusion-base': 0,
+                          'fill-extrusion-opacity': 0.92 } });
+  crearEtiquetas();
+  aplicarAnio();
+});
+
+// ---------- Ficha del edificio (respeta la tabla de atributos actual) ----------
+var campos = [
+  ['nombre', 'Nombre'], ['codigo', 'Código'], ['tipo', 'Tipo'], ['facultad', 'Facultad / Unidad'],
+  ['area_m2', 'Área (m²)'], ['pisos', 'Pisos'], ['altura_m', 'Altura (m)'],
+  ['anio_const', 'Año de construcción'], ['Period_his', 'Período histórico'],
+  ['Etap_expan', 'Etapa de expansión'], ['Esta_Conse', 'Estado de conservación'],
+  ['Cambios', 'Cambios / remodelaciones'], ['Fuente_Doc', 'Fuente documental'],
+  ['Constructo', 'Constructora']
+];
+function esc(t) {
+  return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
+}
+function fmt(v) {
+  if (v === null || v === undefined || v === '' || v === 'null') return '';
+  if (typeof v === 'number') return Number.isInteger(v) ? String(v) : v.toLocaleString('es-HN', { maximumFractionDigits: 2 });
+  return String(v).replace(/\s+/g, ' ').trim();
+}
+function rutaFoto(p) {
+  // El campo foto dice "fotos/A1.png"; en GitHub las fotos están en la carpeta Fotos_UNAH_CU
+  if (!p.foto) return '';
+  return String(p.foto).trim().replace(/^fotos\//, 'Fotos_UNAH_CU/');
+}
+function ficha(p) {
+  var html = '<div class="ficha">';
+  var foto = rutaFoto(p);
+  if (foto) html += '<img src="' + esc(foto) + '" alt="Foto de ' + esc(fmt(p.nombre)) + '" onerror="this.remove()">';
+  html += '<div class="cuerpo">';
+  if (p.codigo) html += '<span class="chip">' + esc(fmt(p.codigo)) + '</span>';
+  if (p._anio) html += '<span class="chip">' + p._anio + '</span>';
+  html += '<h3>' + esc(fmt(p.nombre) || fmt(p.codigo) || 'Edificio') + '</h3><table>';
+  campos.forEach(function (c) {
+    var v = fmt(p[c[0]]);
+    if (c[0] === 'anio_const' && p._anio) v = String(p._anio);
+    if (v !== '') html += '<tr><th>' + c[1] + '</th><td>' + esc(v) + '</td></tr>';
+  });
+  return html + '</table></div></div>';
+}
+var popup = null;
+function abrirFicha(p, lngLat) {
+  if (popup) popup.remove();
+  seleccion = p._id; pintarSeleccion();
+  popup = new maplibregl.Popup({ maxWidth: '340px', anchor: 'bottom', offset: 10 })
+    .setLngLat(lngLat).setHTML(ficha(p)).addTo(map);
+  // Mueve el mapa para que la ficha completa quede visible
+  map.easeTo({ center: lngLat, offset: [0, Math.min(260, window.innerHeight * 0.3)], duration: 600 });
+  popup.on('close', function () { seleccion = -1; pintarSeleccion(); });
+}
+map.on('click', 'edificios', function (e) {
+  abrirFicha(EDIFICIOS.features[e.features[0].properties._id].properties, e.lngLat);
+});
+['edificios'].forEach(function (l) {
+  map.on('mouseenter', l, function () { map.getCanvas().style.cursor = 'pointer'; });
+  map.on('mouseleave', l, function () { map.getCanvas().style.cursor = ''; });
+});
+
+// ---------- Etiquetas con el código ----------
+var etiquetas = [];
+function centro(geom) {
+  var ring = geom.type === 'MultiPolygon' ? geom.coordinates[0][0] : geom.coordinates[0];
+  var x = 0, y = 0, n = ring.length - 1 || 1;
+  for (var i = 0; i < n; i++) { x += ring[i][0]; y += ring[i][1]; }
+  return [x / n, y / n];
+}
+function crearEtiquetas() {
+  EDIFICIOS.features.forEach(function (f) {
+    if (!f.properties.codigo) return;
+    var el = document.createElement('div');
+    el.className = 'etiqueta';
+    el.textContent = f.properties.codigo;
+    new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, -4] })
+      .setLngLat(centro(f.geometry)).addTo(map);
+    etiquetas.push({ el: el, anio: f.properties._anio });
+  });
+}
+function actualizarEtiquetas() {
+  var ver = document.getElementById('chkEdif').checked && document.getElementById('chkEtiq').checked &&
+            map.getZoom() >= 15;
+  var anio = Number(document.getElementById('anio').value);
+  etiquetas.forEach(function (t) { t.el.style.display = (ver && t.anio <= anio) ? '' : 'none'; });
+}
+map.on('zoomend', actualizarEtiquetas);
+
+// ---------- Control de capas ----------
+function enlazar(id, capa) {
+  document.getElementById(id).addEventListener('change', function (e) {
+    if (map.getLayer(capa)) map.setLayoutProperty(capa, 'visibility', e.target.checked ? 'visible' : 'none');
+    actualizarEtiquetas();
+  });
+}
+enlazar('chkEdif', 'edificios');
+enlazar('chkVias', 'vias');
+enlazar('chkLim', 'limite');
+document.getElementById('chkEtiq').addEventListener('change', actualizarEtiquetas);
+document.querySelectorAll('input[name=base]').forEach(function (r) {
+  r.addEventListener('change', function () {
+    Object.keys(BASES).forEach(function (k) {
+      map.setLayoutProperty(k, 'visibility', r.value === k ? 'visible' : 'none');
+    });
+  });
+});
+document.getElementById('btnCapas').addEventListener('click', function () {
+  document.body.classList.toggle('ver-capas');
+});
+
+// ---------- Línea de tiempo ----------
+var slider = document.getElementById('anio');
+(function marcas() {
+  var vistos = {}, cont = document.getElementById('marcas');
+  EDIFICIOS.features.forEach(function (f) {
+    var a = f.properties._anio;
+    if (!a || vistos[a]) return;
+    vistos[a] = true;
+    var pct = (a - ANIO_INICIO) / (ANIO_FIN - ANIO_INICIO) * 100;
+    cont.insertAdjacentHTML('beforeend', '<i style="left:' + pct + '%" title="' + a + '"></i>');
+  });
+})();
+function aplicarAnio() {
+  var a = Number(slider.value);
+  document.getElementById('anioTxt').textContent = a;
+  var n = EDIFICIOS.features.filter(function (f) { return f.properties._anio <= a; }).length;
+  document.getElementById('cuenta').textContent = n + (n === 1 ? ' edificio construido' : ' edificios construidos') + ' hasta ' + a;
+  if (map.getLayer('edificios')) map.setFilter('edificios', ['<=', ['get', '_anio'], a]);
+  if (popup && seleccion >= 0 && EDIFICIOS.features[seleccion].properties._anio > a) popup.remove();
+  actualizarEtiquetas();
+}
+slider.addEventListener('input', aplicarAnio);
+var timer = null, btnPlay = document.getElementById('btnPlay');
+function parar() { clearInterval(timer); timer = null; btnPlay.textContent = '▶'; btnPlay.title = 'Animar'; }
+btnPlay.addEventListener('click', function () {
+  if (timer) return parar();
+  if (Number(slider.value) >= ANIO_FIN) slider.value = ANIO_INICIO;
+  btnPlay.textContent = '❚❚'; btnPlay.title = 'Pausar';
+  aplicarAnio();
+  timer = setInterval(function () {
+    slider.value = Number(slider.value) + 1;
+    aplicarAnio();
+    if (Number(slider.value) >= ANIO_FIN) parar();
+  }, 300);
+});
+
+// ---------- Botón vista inclinada / desde arriba ----------
+document.getElementById('btnVista').addEventListener('click', function () {
+  var plano = map.getPitch() < 5;
+  map.easeTo({ pitch: plano ? 55 : 0, bearing: plano ? -15 : 0, duration: 900 });
+  this.textContent = plano ? 'Vista desde arriba' : 'Vista 3D inclinada';
+});
+</script>
+</body>
+</html>
