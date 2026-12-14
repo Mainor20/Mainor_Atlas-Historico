@@ -15,9 +15,11 @@
         <link rel="stylesheet" href="css/leaflet-measure.css">
         <link rel="stylesheet" href="./custom_code/custom.css">
         <style>
-        #map {
-            width: 780px;
-            height: 579px;
+        html, body, #map {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
         }
         </style>
         <title>Atlas Historico</title>
@@ -38,13 +40,13 @@
         <script src="js/leaflet.photon.js"></script>
         <script src="js/leaflet-measure.js"></script>
         <script src="js/leaflet-search.js"></script>
-        <script src="data/Vias_CU_4.js"></script>
-        <script src="data/Limite_cu_5.js"></script>
-        <script src="data/Edificos_CU_1965_2027_6.js"></script>
+        <script src="data/Limite_cu_1.js"></script>
+        <script src="data/Vias_CU_2.js"></script>
+        <script src="data/Edificos_CU_1965_2026_3.js"></script>
         <script>
         var map = L.map('map', {
             zoomControl:false, maxZoom:28, minZoom:1
-        }).fitBounds([[14.07992083023037,-87.17316676486814],[14.090402325792109,-87.15869391934748]]);
+        }).fitBounds([[14.078899259882128,-87.17591086634167],[14.095277718874447,-87.15150763845385]]);
         var hash = new L.Hash(map);
         map.attributionControl.setPrefix('<a href="https://github.com/qgis2web/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
         var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
@@ -146,23 +148,10 @@
         var bounds_group = new L.featureGroup([]);
         function setBounds() {
         }
-        map.createPane('pane_OSMHumanitario_0');
-        map.getPane('pane_OSMHumanitario_0').style.zIndex = 400;
-        var layer_OSMHumanitario_0 = L.tileLayer('https://a.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
-            pane: 'pane_OSMHumanitario_0',
-            opacity: 1.0,
-            attribution: '',
-            minZoom: 1,
-            maxZoom: 28,
-            minNativeZoom: 0,
-            maxNativeZoom: 19
-        });
-        layer_OSMHumanitario_0;
-        map.addLayer(layer_OSMHumanitario_0);
-        map.createPane('pane_OSMStandard_1');
-        map.getPane('pane_OSMStandard_1').style.zIndex = 401;
-        var layer_OSMStandard_1 = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            pane: 'pane_OSMStandard_1',
+        map.createPane('pane_OSMStandard_0');
+        map.getPane('pane_OSMStandard_0').style.zIndex = 400;
+        var layer_OSMStandard_0 = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            pane: 'pane_OSMStandard_0',
             opacity: 1.0,
             attribution: '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors, CC-BY-SA</a>',
             minZoom: 1,
@@ -170,35 +159,9 @@
             minNativeZoom: 0,
             maxNativeZoom: 19
         });
-        layer_OSMStandard_1;
-        map.addLayer(layer_OSMStandard_1);
-        map.createPane('pane_OSMFrancia_2');
-        map.getPane('pane_OSMFrancia_2').style.zIndex = 402;
-        var layer_OSMFrancia_2 = L.tileLayer('https://a.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', {
-            pane: 'pane_OSMFrancia_2',
-            opacity: 1.0,
-            attribution: '',
-            minZoom: 1,
-            maxZoom: 28,
-            minNativeZoom: 0,
-            maxNativeZoom: 19
-        });
-        layer_OSMFrancia_2;
-        map.addLayer(layer_OSMFrancia_2);
-        map.createPane('pane_ESRIGrisclaro_3');
-        map.getPane('pane_ESRIGrisclaro_3').style.zIndex = 403;
-        var layer_ESRIGrisclaro_3 = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
-            pane: 'pane_ESRIGrisclaro_3',
-            opacity: 1.0,
-            attribution: '',
-            minZoom: 1,
-            maxZoom: 28,
-            minNativeZoom: 0,
-            maxNativeZoom: 16
-        });
-        layer_ESRIGrisclaro_3;
-        map.addLayer(layer_ESRIGrisclaro_3);
-        function pop_Vias_CU_4(feature, layer) {
+        layer_OSMStandard_0;
+        map.addLayer(layer_OSMStandard_0);
+        function pop_Limite_cu_1(feature, layer) {
             var popupContent = '<table>\
                 </table>';
             var content = removeEmptyRowsFromPopupContent(popupContent, feature);
@@ -208,49 +171,9 @@
 			layer.bindPopup(content, { maxHeight: 400 });
         }
 
-        function style_Vias_CU_4_0() {
+        function style_Limite_cu_1_0() {
             return {
-                pane: 'pane_Vias_CU_4',
-                opacity: 1,
-                color: 'rgba(125,127,125,1.0)',
-                dashArray: '',
-                lineCap: 'square',
-                lineJoin: 'bevel',
-                weight: 3.0,
-                fillOpacity: 0,
-                interactive: true,
-            }
-        }
-        map.createPane('pane_Vias_CU_4');
-        map.getPane('pane_Vias_CU_4').style.zIndex = 404;
-        map.getPane('pane_Vias_CU_4').style['mix-blend-mode'] = 'normal';
-        var layer_Vias_CU_4 = new L.geoJson(json_Vias_CU_4, {
-            attribution: '',
-            interactive: true,
-            dataVar: 'json_Vias_CU_4',
-            layerName: 'layer_Vias_CU_4',
-            pane: 'pane_Vias_CU_4',
-            onEachFeature: pop_Vias_CU_4,
-            style: style_Vias_CU_4_0,
-        });
-        bounds_group.addLayer(layer_Vias_CU_4);
-        map.addLayer(layer_Vias_CU_4);
-        function pop_Limite_cu_5(feature, layer) {
-            var popupContent = '<table>\
-                    <tr>\
-                        <td colspan="2"><strong>fid</strong><br />' + (feature.properties['fid'] !== null ? autolinker.link(String(feature.properties['fid']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                </table>';
-            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-			layer.on('popupopen', function(e) {
-				addClassToPopupIfMedia(content, e.popup);
-			});
-			layer.bindPopup(content, { maxHeight: 400 });
-        }
-
-        function style_Limite_cu_5_0() {
-            return {
-                pane: 'pane_Limite_cu_5',
+                pane: 'pane_Limite_cu_1',
                 opacity: 1,
                 color: 'rgba(0,0,0,1.0)',
                 dashArray: '',
@@ -263,25 +186,62 @@
                 interactive: true,
             }
         }
-        map.createPane('pane_Limite_cu_5');
-        map.getPane('pane_Limite_cu_5').style.zIndex = 405;
-        map.getPane('pane_Limite_cu_5').style['mix-blend-mode'] = 'normal';
-        var layer_Limite_cu_5 = new L.geoJson(json_Limite_cu_5, {
+        map.createPane('pane_Limite_cu_1');
+        map.getPane('pane_Limite_cu_1').style.zIndex = 401;
+        map.getPane('pane_Limite_cu_1').style['mix-blend-mode'] = 'normal';
+        var layer_Limite_cu_1 = new L.geoJson(json_Limite_cu_1, {
             attribution: '',
             interactive: true,
-            dataVar: 'json_Limite_cu_5',
-            layerName: 'layer_Limite_cu_5',
-            pane: 'pane_Limite_cu_5',
-            onEachFeature: pop_Limite_cu_5,
-            style: style_Limite_cu_5_0,
+            dataVar: 'json_Limite_cu_1',
+            layerName: 'layer_Limite_cu_1',
+            pane: 'pane_Limite_cu_1',
+            onEachFeature: pop_Limite_cu_1,
+            style: style_Limite_cu_1_0,
         });
-        bounds_group.addLayer(layer_Limite_cu_5);
-        map.addLayer(layer_Limite_cu_5);
-        function pop_Edificos_CU_1965_2027_6(feature, layer) {
+        bounds_group.addLayer(layer_Limite_cu_1);
+        map.addLayer(layer_Limite_cu_1);
+        function pop_Vias_CU_2(feature, layer) {
+            var popupContent = '<table>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_Vias_CU_2_0() {
+            return {
+                pane: 'pane_Vias_CU_2',
+                opacity: 1,
+                color: 'rgba(125,127,125,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 3.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+        }
+        map.createPane('pane_Vias_CU_2');
+        map.getPane('pane_Vias_CU_2').style.zIndex = 402;
+        map.getPane('pane_Vias_CU_2').style['mix-blend-mode'] = 'normal';
+        var layer_Vias_CU_2 = new L.geoJson(json_Vias_CU_2, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_Vias_CU_2',
+            layerName: 'layer_Vias_CU_2',
+            pane: 'pane_Vias_CU_2',
+            onEachFeature: pop_Vias_CU_2,
+            style: style_Vias_CU_2_0,
+        });
+        bounds_group.addLayer(layer_Vias_CU_2);
+        map.addLayer(layer_Vias_CU_2);
+        function pop_Edificos_CU_1965_2026_3(feature, layer) {
             var popupContent = '<table>\
                     <tr>\
                         <th scope="row">nombre</th>\
-                        <td class="visible-with-data" id="nombre">' + (feature.properties['nombre'] !== null ? autolinker.link(String(feature.properties['nombre']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <td>' + (feature.properties['nombre'] !== null ? autolinker.link(String(feature.properties['nombre']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
                         <th scope="row">codigo</th>\
@@ -316,27 +276,12 @@
                         <td>' + (feature.properties['Period_his'] !== null ? autolinker.link(String(feature.properties['Period_his']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <th scope="row">Etap_expan</th>\
-                        <td class="visible-with-data" id="Etap_expan">' + (feature.properties['Etap_expan'] !== null ? autolinker.link(String(feature.properties['Etap_expan']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
                         <th scope="row">Esta_Conse</th>\
                         <td>' + (feature.properties['Esta_Conse'] !== null ? autolinker.link(String(feature.properties['Esta_Conse']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <th scope="row">Cambios</th>\
-                        <td class="visible-with-data" id="Cambios">' + (feature.properties['Cambios'] !== null ? autolinker.link(String(feature.properties['Cambios']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <th scope="row">Fuente_Doc</th>\
-                        <td class="visible-with-data" id="Fuente_Doc">' + (feature.properties['Fuente_Doc'] !== null ? autolinker.link(String(feature.properties['Fuente_Doc']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
                         <th scope="row">Constructo</th>\
                         <td>' + (feature.properties['Constructo'] !== null ? autolinker.link(String(feature.properties['Constructo']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['foto'] !== null ? '<img src="images/' + String(feature.properties['foto']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td>\
                     </tr>\
                 </table>';
             var content = removeEmptyRowsFromPopupContent(popupContent, feature);
@@ -346,10 +291,10 @@
 			layer.bindPopup(content, { maxHeight: 400 });
         }
 
-        function style_Edificos_CU_1965_2027_6_0(feature) {
-            if (feature.properties['anio_const'] >= 1965.000000 && feature.properties['anio_const'] <= 1967.000000 ) {
+        function style_Edificos_CU_1965_2026_3_0(feature) {
+            if (feature.properties['anio_const'] >= 1965.000000 && feature.properties['anio_const'] <= 1967.600000 ) {
                 return {
-                pane: 'pane_Edificos_CU_1965_2027_6',
+                pane: 'pane_Edificos_CU_1965_2026_3',
                 opacity: 1,
                 color: 'rgba(255,255,255,1.0)',
                 dashArray: '',
@@ -362,9 +307,9 @@
                 interactive: true,
             }
             }
-            if (feature.properties['anio_const'] >= 1967.000000 && feature.properties['anio_const'] <= 1977.000000 ) {
+            if (feature.properties['anio_const'] >= 1967.600000 && feature.properties['anio_const'] <= 1977.800000 ) {
                 return {
-                pane: 'pane_Edificos_CU_1965_2027_6',
+                pane: 'pane_Edificos_CU_1965_2026_3',
                 opacity: 1,
                 color: 'rgba(255,255,255,1.0)',
                 dashArray: '',
@@ -377,9 +322,9 @@
                 interactive: true,
             }
             }
-            if (feature.properties['anio_const'] >= 1977.000000 && feature.properties['anio_const'] <= 1998.000000 ) {
+            if (feature.properties['anio_const'] >= 1977.800000 && feature.properties['anio_const'] <= 1998.600000 ) {
                 return {
-                pane: 'pane_Edificos_CU_1965_2027_6',
+                pane: 'pane_Edificos_CU_1965_2026_3',
                 opacity: 1,
                 color: 'rgba(255,255,255,1.0)',
                 dashArray: '',
@@ -392,9 +337,9 @@
                 interactive: true,
             }
             }
-            if (feature.properties['anio_const'] >= 1998.000000 && feature.properties['anio_const'] <= 2014.000000 ) {
+            if (feature.properties['anio_const'] >= 1998.600000 && feature.properties['anio_const'] <= 2014.800000 ) {
                 return {
-                pane: 'pane_Edificos_CU_1965_2027_6',
+                pane: 'pane_Edificos_CU_1965_2026_3',
                 opacity: 1,
                 color: 'rgba(255,255,255,1.0)',
                 dashArray: '',
@@ -407,9 +352,9 @@
                 interactive: true,
             }
             }
-            if (feature.properties['anio_const'] >= 2014.000000 && feature.properties['anio_const'] <= 2027.000000 ) {
+            if (feature.properties['anio_const'] >= 2014.800000 && feature.properties['anio_const'] <= 2027.000000 ) {
                 return {
-                pane: 'pane_Edificos_CU_1965_2027_6',
+                pane: 'pane_Edificos_CU_1965_2026_3',
                 opacity: 1,
                 color: 'rgba(255,255,255,1.0)',
                 dashArray: '',
@@ -423,28 +368,25 @@
             }
             }
         }
-        map.createPane('pane_Edificos_CU_1965_2027_6');
-        map.getPane('pane_Edificos_CU_1965_2027_6').style.zIndex = 406;
-        map.getPane('pane_Edificos_CU_1965_2027_6').style['mix-blend-mode'] = 'normal';
-        var layer_Edificos_CU_1965_2027_6 = new L.geoJson(json_Edificos_CU_1965_2027_6, {
+        map.createPane('pane_Edificos_CU_1965_2026_3');
+        map.getPane('pane_Edificos_CU_1965_2026_3').style.zIndex = 403;
+        map.getPane('pane_Edificos_CU_1965_2026_3').style['mix-blend-mode'] = 'normal';
+        var layer_Edificos_CU_1965_2026_3 = new L.geoJson(json_Edificos_CU_1965_2026_3, {
             attribution: '',
             interactive: true,
-            dataVar: 'json_Edificos_CU_1965_2027_6',
-            layerName: 'layer_Edificos_CU_1965_2027_6',
-            pane: 'pane_Edificos_CU_1965_2027_6',
-            onEachFeature: pop_Edificos_CU_1965_2027_6,
-            style: style_Edificos_CU_1965_2027_6_0,
+            dataVar: 'json_Edificos_CU_1965_2026_3',
+            layerName: 'layer_Edificos_CU_1965_2026_3',
+            pane: 'pane_Edificos_CU_1965_2026_3',
+            onEachFeature: pop_Edificos_CU_1965_2026_3,
+            style: style_Edificos_CU_1965_2026_3_0,
         });
-        bounds_group.addLayer(layer_Edificos_CU_1965_2027_6);
-        map.addLayer(layer_Edificos_CU_1965_2027_6);
+        bounds_group.addLayer(layer_Edificos_CU_1965_2026_3);
+        map.addLayer(layer_Edificos_CU_1965_2026_3);
         var overlaysTree = [
-            {label: 'Edificos_CU_1965_2027<br /><table><tr><td style="text-align: center;"><img src="legend/Edificos_CU_1965_2027_6_196519670.png" /></td><td>1965 - 1967</td></tr><tr><td style="text-align: center;"><img src="legend/Edificos_CU_1965_2027_6_196719771.png" /></td><td>1967 - 1977</td></tr><tr><td style="text-align: center;"><img src="legend/Edificos_CU_1965_2027_6_197719982.png" /></td><td>1977 - 1998</td></tr><tr><td style="text-align: center;"><img src="legend/Edificos_CU_1965_2027_6_199820143.png" /></td><td>1998 - 2014</td></tr><tr><td style="text-align: center;"><img src="legend/Edificos_CU_1965_2027_6_201420274.png" /></td><td>2014 - 2027</td></tr></table>', layer: layer_Edificos_CU_1965_2027_6},
-            {label: '<img src="legend/Limite_cu_5.png" /> Limite_cu', layer: layer_Limite_cu_5},
-            {label: '<img src="legend/Vias_CU_4.png" /> Vias_CU', layer: layer_Vias_CU_4},
-            {label: "ESRI Gris claro", layer: layer_ESRIGrisclaro_3},
-            {label: "OSM Francia", layer: layer_OSMFrancia_2},
-            {label: "OSM Standard", layer: layer_OSMStandard_1},
-            {label: "OSM Humanitario", layer: layer_OSMHumanitario_0},]
+            {label: 'Edificos_CU_1965_2026<br /><table><tr><td style="text-align: center;"><img src="legend/Edificos_CU_1965_2026_3_1965196760.png" /></td><td>1965 - 1967.6</td></tr><tr><td style="text-align: center;"><img src="legend/Edificos_CU_1965_2026_3_19676197781.png" /></td><td>1967.6 - 1977.8</td></tr><tr><td style="text-align: center;"><img src="legend/Edificos_CU_1965_2026_3_19778199862.png" /></td><td>1977.8 - 1998.6</td></tr><tr><td style="text-align: center;"><img src="legend/Edificos_CU_1965_2026_3_19986201483.png" /></td><td>1998.6 - 2014.8</td></tr><tr><td style="text-align: center;"><img src="legend/Edificos_CU_1965_2026_3_2014820274.png" /></td><td>2014.8 - 2027</td></tr></table>', layer: layer_Edificos_CU_1965_2026_3},
+            {label: '<img src="legend/Vias_CU_2.png" /> Vias_CU', layer: layer_Vias_CU_2},
+            {label: '<img src="legend/Limite_cu_1.png" /> Limite_cu', layer: layer_Limite_cu_1},
+            {label: "OSM Standard", layer: layer_OSMStandard_0},]
         var lay = L.control.layers.tree(null, overlaysTree,{
             //namedToggle: true,
             //selectorBack: false,
@@ -507,12 +449,12 @@
         });       
         setBounds();
         var i = 0;
-        layer_Edificos_CU_1965_2027_6.eachLayer(function(layer) {
+        layer_Edificos_CU_1965_2026_3.eachLayer(function(layer) {
             var context = {
                 feature: layer.feature,
                 variables: {}
             };
-            layer.bindTooltip((layer.feature.properties['codigo'] !== null?String('<div style="color: #000000; font-size: 15pt; font-weight: bold; font-family: \'Arial\', sans-serif;">' + layer.feature.properties['codigo']).replace(/\\n/g, '<br>') + '</div>':''), {permanent: true, offset: [-0, -16], className: 'css_Edificos_CU_1965_2027_6'});
+            layer.bindTooltip((layer.feature.properties['codigo'] !== null?String('<div style="color: #323232; font-size: 14pt; font-weight: bold; font-family: \'Arial\', sans-serif;">' + layer.feature.properties['codigo']).replace(/\\n/g, '<br>') + '</div>':''), {permanent: true, offset: [-0, -16], className: 'css_Edificos_CU_1965_2026_3'});
             labels.push(layer);
             totalMarkers += 1;
               layer.added = true;
@@ -520,7 +462,7 @@
               i++;
         });
         map.addControl(new L.Control.Search({
-            layer: layer_Edificos_CU_1965_2027_6,
+            layer: layer_Edificos_CU_1965_2026_3,
             initial: false,
             hideMarkerOnCollapse: true,
             propertyName: 'codigo'}));
@@ -529,17 +471,18 @@
         } else {
             document.getElementsByClassName('search-button')[1].className += ' fa fa-binoculars';
         }
-        resetLabels([layer_Edificos_CU_1965_2027_6]);
+        resetLabels([layer_Edificos_CU_1965_2026_3]);
         map.on("zoomend", function(){
-            resetLabels([layer_Edificos_CU_1965_2027_6]);
+            resetLabels([layer_Edificos_CU_1965_2026_3]);
         });
         map.on("layeradd", function(){
-            resetLabels([layer_Edificos_CU_1965_2027_6]);
+            resetLabels([layer_Edificos_CU_1965_2026_3]);
         });
         map.on("layerremove", function(){
-            resetLabels([layer_Edificos_CU_1965_2027_6]);
+            resetLabels([layer_Edificos_CU_1965_2026_3]);
         });
         </script>
         <script src="./custom_code/custom.js"></script>
+        <a href="mapa3d.html" title="Ver el atlas en 3D" style="position:absolute; bottom:40px; left:12px; z-index:1000; background:#7a0403; color:#fff; padding:10px 16px; border-radius:8px; font-family:Arial, sans-serif; font-weight:bold; font-size:15px; text-decoration:none; box-shadow:0 2px 6px rgba(0,0,0,.4);">Ver en 3D</a>
     </body>
 </html>
