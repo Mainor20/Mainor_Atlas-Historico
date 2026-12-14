@@ -43,3 +43,11 @@
 #lt-marcas i { position: absolute; top: 0; width: 2px; height: 6px; margin-left: -1px; background: #ffc117; }
 #lt-txt { font-size: 22px; color: #003d7e; min-width: 52px; text-align: right; }
 #lt-cuenta { color: #4a5562; font-size: 12px; display: block; margin-top: 2px; }
+
+/* Botón Ver en 3D */
+.boton-3d {
+  display: block; background: #003d7e; color: #fff !important; text-decoration: none;
+  font: bold 13px Arial, Helvetica, sans-serif; padding: 8px 12px; border-radius: 5px;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, .3); border-bottom: 3px solid #ffc117;
+}
+.boton-3d:hover { color: #ffc117 !important; }

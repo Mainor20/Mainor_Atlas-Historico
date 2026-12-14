@@ -69,3 +69,17 @@
 
   aplicar();
 })();
+
+/* Botón para pasar al mapa 3D */
+(function () {
+  var boton3d = L.control({ position: 'topleft' });
+  boton3d.onAdd = function () {
+    var a = L.DomUtil.create('a', 'boton-3d');
+    a.href = 'mapa3d.html';
+    a.innerHTML = 'Ver en 3D';
+    a.title = 'Abrir el mapa 3D con la línea de tiempo';
+    L.DomEvent.disableClickPropagation(a);
+    return a;
+  };
+  boton3d.addTo(map);
+})();
