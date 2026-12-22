@@ -201,6 +201,21 @@
         });
         layer_ESRIGrisclaro_3;
         map.addLayer(layer_ESRIGrisclaro_3);
+        // Ortofoto de Ciudad Universitaria (teselas XYZ generadas en QGIS, carpeta "ortofoto")
+        map.createPane('pane_Ortofoto');
+        map.getPane('pane_Ortofoto').style.zIndex = 403.5;
+        var layer_Ortofoto = L.tileLayer('ortofoto/{z}/{x}/{y}.png', {
+            pane: 'pane_Ortofoto',
+            opacity: 1.0,
+            attribution: 'Ortofoto CU, noviembre 2026',
+            minZoom: 13,
+            maxZoom: 20,
+            minNativeZoom: 15,
+            maxNativeZoom: 19,
+            bounds: [[14.0770, -87.1760], [14.0930, -87.1560]],
+            errorTileUrl: 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='
+        });
+        map.addLayer(layer_Ortofoto);
         function pop_Vias_CU_4(feature, layer) {
             return; // sin ventana emergente para las vías
             var popupContent = '<table>\
@@ -447,6 +462,7 @@
             {label: '<b>Edificios por año de construcción</b><br /><table><tr><td style="text-align: center;"><img src="legend/Edificos_CU_1965_2027_6_196519670.png" /></td><td>1965 – 1967</td></tr><tr><td style="text-align: center;"><img src="legend/Edificos_CU_1965_2027_6_196719771.png" /></td><td>1968 – 1977</td></tr><tr><td style="text-align: center;"><img src="legend/Edificos_CU_1965_2027_6_197719982.png" /></td><td>1978 – 1998</td></tr><tr><td style="text-align: center;"><img src="legend/Edificos_CU_1965_2027_6_199820143.png" /></td><td>1999 – 2014</td></tr><tr><td style="text-align: center;"><img src="legend/Edificos_CU_1965_2027_6_201420274.png" /></td><td>2015 – 2027</td></tr></table>', layer: layer_Edificos_CU_1965_2027_6},
             {label: '<img src="legend/Limite_cu_5.png" /> Límite Ciudad Universitaria', layer: layer_Limite_cu_5},
             {label: '<img src="legend/Vias_CU_4.png" /> Vías CU', layer: layer_Vias_CU_4},
+            {label: 'Ortofoto CU (nov. 2026)', layer: layer_Ortofoto},
 ]
         var baseTree = {label: '<b>Mapas base</b>', children: [
             {label: 'ESRI Gris claro', layer: layer_ESRIGrisclaro_3},

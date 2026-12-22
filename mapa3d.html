@@ -104,6 +104,7 @@
   <label><input type="checkbox" id="chkEtiq" checked> Códigos de edificios</label>
   <label><input type="checkbox" id="chkVias" checked> <span class="linea"></span> Vías CU</label>
   <label><input type="checkbox" id="chkLim" checked> <span class="lim"></span> Límite Ciudad Universitaria</label>
+  <label><input type="checkbox" id="chkOrto" checked> Ortofoto CU (nov. 2026)</label>
   <h3>Mapa base</h3>
   <label><input type="radio" name="base" value="esri" checked> ESRI Gris claro</label>
   <label><input type="radio" name="base" value="osm"> OSM Standard</label>
@@ -159,6 +160,12 @@ Object.keys(BASES).forEach(function (k) {
   fuentes[k] = { type: 'raster', tileSize: 256, tiles: b.tiles, maxzoom: b.maxzoom, attribution: b.attribution + ' · QGIS' };
   capasBase.push({ id: k, type: 'raster', source: k, layout: { visibility: k === 'esri' ? 'visible' : 'none' } });
 });
+
+// Ortofoto de Ciudad Universitaria (teselas XYZ generadas en QGIS, carpeta "ortofoto")
+var urlOrto = location.href.replace(/[^\/]*([?#].*)?$/, '') + 'ortofoto/{z}/{x}/{y}.png';
+fuentes.orto = { type: 'raster', tileSize: 256, tiles: [urlOrto], minzoom: 15, maxzoom: 19,
+                 bounds: [-87.1760, 14.0770, -87.1560, 14.0930], attribution: 'Ortofoto CU, noviembre 2026' };
+capasBase.push({ id: 'orto', type: 'raster', source: 'orto' });
 
 var map = new maplibregl.Map({
   container: 'map',
@@ -294,6 +301,7 @@ function enlazar(id, capa) {
 enlazar('chkEdif', 'edificios');
 enlazar('chkVias', 'vias');
 enlazar('chkLim', 'limite');
+enlazar('chkOrto', 'orto');
 document.getElementById('chkEtiq').addEventListener('change', actualizarEtiquetas);
 document.querySelectorAll('input[name=base]').forEach(function (r) {
   r.addEventListener('change', function () {
