@@ -203,7 +203,7 @@
         map.addLayer(layer_ESRIGrisclaro_3);
         // Ortofoto de Ciudad Universitaria (teselas XYZ generadas en QGIS, carpeta "ortofoto")
         map.createPane('pane_Ortofoto');
-        map.getPane('pane_Ortofoto').style.zIndex = 403.5;
+        map.getPane('pane_Ortofoto').style.zIndex = 403; // encima de cualquier mapa base
         var layer_Ortofoto = L.tileLayer('ortofoto/{z}/{x}/{y}.png', {
             pane: 'pane_Ortofoto',
             opacity: 1.0,
@@ -468,7 +468,8 @@
             {label: 'ESRI Gris claro', layer: layer_ESRIGrisclaro_3},
             {label: 'OSM Standard', layer: layer_OSMStandard_1},
             {label: 'OSM Humanitario', layer: layer_OSMHumanitario_0},
-            {label: 'OSM Francia', layer: layer_OSMFrancia_2}]};
+            {label: 'OSM Francia', layer: layer_OSMFrancia_2},
+            {label: 'Sin mapa base', layer: L.layerGroup()}]};
         var lay = L.control.layers.tree(baseTree, overlaysTree,{
             //namedToggle: true,
             //selectorBack: false,
