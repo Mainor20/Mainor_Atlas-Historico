@@ -146,7 +146,7 @@
     container: 'map',
     style: { version: 8, sources: fuentes, layers: capas },
     bounds: limiteCaja, fitBoundsOptions: { padding: 40 },
-    pitch: 55, bearing: -15, maxPitch: 75, minZoom: 13, maxZoom: 20
+    pitch: 0, bearing: 0, maxPitch: 75, minZoom: 13, maxZoom: 20 // empieza plano, como el 2D
   });
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-left');
   map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
@@ -167,10 +167,33 @@
     map.addLayer({ id: 'limite', type: 'line', source: 'limite', paint: { 'line-color': '#ffb81c', 'line-width': 3 } });
     map.addLayer({ id: 'vias', type: 'line', source: 'vias', paint: { 'line-color': '#ffffff', 'line-opacity': .6, 'line-width': 3 } });
     map.addLayer({ id: 'edificios', type: 'fill-extrusion', source: 'edificios',
-      paint: { 'fill-extrusion-color': colorPorAnio, 'fill-extrusion-height': ['get', '_altura'], 'fill-extrusion-opacity': .93 } });
+      paint: { 'fill-extrusion-color': colorPorAnio, 'fill-extrusion-height': ['*', ['get', '_altura'], 0], 'fill-extrusion-opacity': .93 } });
     crearEtiquetas();
     aplicarAnio();
+    animarEntrada();
   });
+  // ---------- Animación de entrada: el mapa se inclina y los edificios crecen ----------
+  function animarEntrada() {
+    var reducir = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducir) {
+      map.jumpTo({ pitch: 55, bearing: -15 });
+      map.setPaintProperty('edificios', 'fill-extrusion-height', ['get', '_altura']);
+      return;
+    }
+    setTimeout(function () {
+      map.easeTo({ pitch: 55, bearing: -15, duration: 2800, easing: function (t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; } });
+      var inicio = null, DURACION = 2200;
+      function paso(ahora) {
+        if (inicio === null) inicio = ahora;
+        var t = Math.min(1, (ahora - inicio) / DURACION);
+        var f = 1 - Math.pow(1 - t, 3); // arranca rápido y frena suave
+        map.setPaintProperty('edificios', 'fill-extrusion-height', t < 1 ? ['*', ['get', '_altura'], f] : ['get', '_altura']);
+        if (t < 1) requestAnimationFrame(paso);
+      }
+      setTimeout(function () { requestAnimationFrame(paso); }, 500);
+    }, 400);
+  }
+
   map.on('click', 'edificios', function (e) { abrirFicha(feats[e.features[0].properties._id]); });
   map.on('mouseenter', 'edificios', function () { map.getCanvas().style.cursor = 'pointer'; });
   map.on('mouseleave', 'edificios', function () { map.getCanvas().style.cursor = ''; });
