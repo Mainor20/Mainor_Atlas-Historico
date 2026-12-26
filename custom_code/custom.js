@@ -106,17 +106,17 @@
 
     '<h3 class="gp-titulo"><i></i>Mapa base</h3>' +
     '<div class="gp-bases">' +
-      '<button data-base="esri" class="activo">Gris</button>' +
-      '<button data-base="osm">Calles</button>' +
-      '<button data-base="hot">Suave</button>' +
-      '<button data-base="ninguno">Ninguno</button>' +
+      '<button data-base="esri" class="activo">ESRI Gris claro</button>' +
+      '<button data-base="osm">OSM Standard</button>' +
+      '<button data-base="hot">OSM Humanitario</button>' +
+      '<button data-base="fr">OSM Francia</button>' +
+      '<button data-base="ninguno" class="ancho">Sin mapa base</button>' +
     '</div>' +
 
     '<h3 class="gp-titulo"><i></i>Edificios <span class="gp-cuenta" id="gp-cuenta">' + feats.length + '</span></h3>' +
     '<div id="gp-lista"></div>' +
 
-    '<p class="gp-creditos">CTE-225 Atlas Electrónico · Depto. de Ciencia y Tecnologías de la Información Geográfica · UNAH<br>' +
-    'Nohely Rodríguez · Joshua Carías · Caleb Colindres · Mainor Martínez</p>';
+    '<p class="gp-creditos">Departamento de Ciencia y Tecnologías de la Información Geográfica<br>UNAH</p>';
   document.body.appendChild(lat);
 
   // ---------- Ficha derecha ----------
