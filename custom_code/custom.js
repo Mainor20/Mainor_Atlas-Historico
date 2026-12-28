@@ -17,6 +17,10 @@
   };
   var ANIO_INICIO = 1965, ANIO_FIN = 2027;
 
+  // Mapa base al iniciar: OSM Standard
+  if (map.hasLayer(BASES.esri)) map.removeLayer(BASES.esri);
+  map.addLayer(BASES.osm);
+
   var CLASES = [
     { hasta: 1967, nombre: '1965 – 1967', color: '#30123b' },
     { hasta: 1977, nombre: '1968 – 1977', color: '#28bceb' },
@@ -106,8 +110,8 @@
 
     '<h3 class="gp-titulo"><i></i>Mapa base</h3>' +
     '<div class="gp-bases">' +
-      '<button data-base="esri" class="activo">ESRI Gris claro</button>' +
-      '<button data-base="osm">OSM Standard</button>' +
+      '<button data-base="esri">ESRI Gris claro</button>' +
+      '<button data-base="osm" class="activo">OSM Standard</button>' +
       '<button data-base="hot">OSM Humanitario</button>' +
       '<button data-base="fr">OSM Francia</button>' +
       '<button data-base="ninguno" class="ancho">Sin mapa base</button>' +

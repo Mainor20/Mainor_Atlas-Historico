@@ -109,8 +109,8 @@
     capaHtml('vias', I.vias, 'gris', 'Vías', 'Calles internas del campus') +
     '<h3 class="gp-titulo"><i></i>Mapa base</h3>' +
     '<div class="gp-bases">' +
-      '<button data-base="esri" class="activo">ESRI Gris claro</button>' +
-      '<button data-base="osm">OSM Standard</button>' +
+      '<button data-base="esri">ESRI Gris claro</button>' +
+      '<button data-base="osm" class="activo">OSM Standard</button>' +
       '<button data-base="hot">OSM Humanitario</button>' +
       '<button data-base="fr">OSM Francia</button>' +
       '<button data-base="ninguno" class="ancho">Sin mapa base</button>' +
@@ -135,7 +135,7 @@
   Object.keys(BASES).forEach(function (k) {
     var b = BASES[k];
     fuentes[k] = { type: 'raster', tileSize: 256, tiles: b.tiles, maxzoom: b.maxzoom, attribution: b.attribution + ' · QGIS' };
-    capas.push({ id: k, type: 'raster', source: k, layout: { visibility: k === 'esri' ? 'visible' : 'none' } });
+    capas.push({ id: k, type: 'raster', source: k, layout: { visibility: k === 'osm' ? 'visible' : 'none' } }); // OSM Standard al iniciar
   });
   var urlOrto = location.href.replace(/[^\/]*([?#].*)?$/, '') + 'ortofoto/{z}/{x}/{y}.png';
   fuentes.orto = { type: 'raster', tileSize: 256, tiles: [urlOrto], minzoom: 15, maxzoom: 19,
